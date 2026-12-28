@@ -16,8 +16,6 @@ Texturas mais leves na memória, sem alterar o arquivo do pack.
 
 </div>
 
-> [!IMPORTANT]
-> Versão 1.0.0: compila, mas ainda não foi testada dentro do jogo.
 
 ## ✨ Features
 - Em PC com pouca memória ou placa limitada, carrega texturas grandes em resolução menor.
