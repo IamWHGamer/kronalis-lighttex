@@ -1,0 +1,6 @@
+{"schemaVersion":1,"id":"kronalis_lighttex","version":"1.0.0","name":"Kronalis LightTex",
+"description":"Texturas leves para qualquer PC: reduz texturas grandes na memória, sem alterar o pack, e registra o motivo quando o carregamento falha.",
+"environment":"client","icon":"assets/kronalis_lighttex/icon.png",
+"authors":["Ashiko"],"mixins":["kronalis_lighttex.mixins.json"],
+"depends":{"fabricloader":">=0.16.0","minecraft":"1.21.4","java":">=21"},
+"breaks":{"kronalis_textura_leve":"*"}}
