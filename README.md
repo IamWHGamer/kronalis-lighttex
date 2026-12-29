@@ -25,7 +25,7 @@ Texturas na qualidade original, com menos uso de memória e sem alterar o arquiv
 - Não altera o resource pack. Não resolve falha de download.
 
 ## 📦 Instalar / compilar
-Coloque o jar da [release](../../releases/latest) na pasta `mods` (Fabric Loader 0.16+).
+Baixe o [jar 1.1.0](jar/kronalis-lighttex-1.1.0.jar) e coloque na pasta `mods` (Fabric Loader 0.16+).
 Para compilar: Java 21 e Gradle 8.11+, `gradle build`.
 
 ## ⚙️ Ajustes
