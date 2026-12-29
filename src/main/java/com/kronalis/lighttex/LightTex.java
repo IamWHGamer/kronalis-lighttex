@@ -1,5 +1,8 @@
 package com.kronalis.lighttex;
 
+import net.minecraft.client.renderer.texture.SpriteTicker;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+
 import net.fabricmc.loader.api.FabricLoader;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.renderer.texture.SpriteContents;
@@ -21,25 +24,25 @@ public final class LightTex {
 	public static final Logger LOG = LoggerFactory.getLogger("KronalisLightTex");
 	private static final Path DIR = FabricLoader.getInstance().getConfigDir();
 	private static final Path CONFIG = DIR.resolve("kronalis-lighttex.properties");
-	private static final Path NIVEL = DIR.resolve("kronalis-lighttex.nivel");
+	private static final Path NIVEL = DIR.resolve("kronalis-lighttex.nivel2");
 	private static final Path RELATORIO = DIR.resolve("kronalis-lighttex-erro.txt");
 	/** {limite dos sprites do atlas, limite das texturas de entidade}; 0 = sem mexer. */
-	private static final int[][] NIVEIS = {{0, 0}, {128, 512}, {64, 256}, {32, 128}};
+	private static final int[][] NIVEIS = {{0, 0}, {256, 1024}, {128, 512}, {64, 256}, {32, 128}};
 
 	private static int[] limites;
 
 	public static synchronized int[] limites(int maxGpu) {
 		if (limites != null) return limites;
 		long mb = Runtime.getRuntime().maxMemory() / (1024 * 1024);
-		int nivel = mb < 1600 || maxGpu <= 4096 ? 2 : mb < 2600 || maxGpu <= 8192 ? 1 : 0;
-		nivel = Math.min(NIVEIS.length - 1, nivel + lerNivelExtra());
+		// comeca sempre com as texturas originais; so reduz depois de uma falha real
+		int nivel = Math.max(0, Math.min(NIVEIS.length - 1, lerNivelExtra()));
 		int[] l = NIVEIS[nivel].clone();
 		Properties p = new Properties();
 		try {
 			if (Files.exists(CONFIG)) {
 				try (Reader r = Files.newBufferedReader(CONFIG)) { p.load(r); }
 			} else {
-				Files.writeString(CONFIG, "# auto = o mod escolhe; 0 = nao reduzir; ou um numero (32, 64, 128, 256, 512)\nlimite_sprite=auto\nlimite_entidade=auto\n");
+				Files.writeString(CONFIG, "# auto = o mod escolhe; 0 = nao reduzir; ou um numero (32, 64, 128, 256, 512)\nlimite_sprite=auto\nlimite_entidade=auto\n# apaga da RAM a copia das texturas ja enviadas para a placa de video\nliberar_ram=true\n");
 			}
 			l[0] = valor(p.getProperty("limite_sprite"), l[0]);
 			l[1] = valor(p.getProperty("limite_entidade"), l[1]);
@@ -62,7 +65,7 @@ public final class LightTex {
 	/** Depois de uma falha: guarda o erro e aperta um nivel na proxima tentativa. */
 	public static synchronized void falhou(Throwable erro) {
 		try {
-			Files.writeString(NIVEL, Integer.toString(Math.min(3, lerNivelExtra() + 1)));
+			Files.writeString(NIVEL, Integer.toString(Math.min(NIVEIS.length - 1, lerNivelExtra() + 1)));
 			StringWriter s = new StringWriter();
 			erro.printStackTrace(new PrintWriter(s));
 			Runtime r = Runtime.getRuntime();
@@ -119,11 +122,35 @@ public final class LightTex {
 		List<SpriteContents> lista = new ArrayList<>(sprites);
 		if (limite > 0) lista.replaceAll(s -> reduzir(s, limite));
 		// atlas estourando o tamanho da placa de video: aperta ate caber
-		for (int l = limite > 0 ? limite / 2 : 256; l >= 16 && !cabe(lista, maxGpu, mip); l /= 2) {
+		for (int l = limite > 0 ? limite / 2 : 1024; l >= 16 && !cabe(lista, maxGpu, mip); l /= 2) {
 			int alvo = l;
 			LOG.warn("Atlas {} nao coube em {}; reduzindo sprites para {}", atlas, maxGpu, alvo);
 			lista.replaceAll(s -> reduzir(s, alvo));
 		}
 		return lista;
+	}
+
+	private static boolean liberarRam() {
+		Properties p = new Properties();
+		try (Reader r = Files.newBufferedReader(CONFIG)) { p.load(r); } catch (IOException e) { }
+		return !p.getProperty("liberar_ram", "true").trim().equalsIgnoreCase("false");
+	}
+
+	/** Depois do envio para a placa de video, a copia na RAM das texturas paradas nao e mais lida pelo jogo. */
+	public static void liberar(ResourceLocation atlas, Iterable<TextureAtlasSprite> sprites) {
+		if (!atlas.getPath().equals("textures/atlas/blocks.png") || !liberarRam()) return;
+		long bytes = 0;
+		for (TextureAtlasSprite sprite : sprites) {
+			SpriteContents c = sprite.contents();
+			SpriteTicker animado = c.createTicker();
+			if (animado != null) {
+				animado.close();
+				continue;
+			}
+			for (NativeImage img : ((SpriteContentsAccessor) c).kronalis$mips())
+				bytes += 4L * img.getWidth() * img.getHeight();
+			c.close();
+		}
+		LOG.info("Liberados {} MB de RAM do atlas de blocos e itens", bytes / 1048576);
 	}
 }

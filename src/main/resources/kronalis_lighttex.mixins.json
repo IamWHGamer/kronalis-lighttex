@@ -1,2 +1,2 @@
 {"required":true,"package":"com.kronalis.lighttex.mixin","compatibilityLevel":"JAVA_21",
-"client":["SpriteContentsAccessor","SpriteLoaderMixin","TextureContentsMixin","MinecraftClientMixin"],"injectors":{"defaultRequire":1}}
+"client":["SpriteContentsAccessor","TextureAtlasMixin","SpriteLoaderMixin","TextureContentsMixin","MinecraftClientMixin"],"injectors":{"defaultRequire":1}}

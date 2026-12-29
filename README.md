@@ -5,7 +5,7 @@
 # Kronalis LightTex
 
 **O pack do servidor também em PC fraco.**<br>
-Texturas mais leves na memória, sem alterar o arquivo do pack.
+Texturas na qualidade original, com menos uso de memória e sem alterar o arquivo do pack.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.4-3c8527)
 ![loader](https://img.shields.io/badge/loader-Fabric-dbb68a)
@@ -18,9 +18,10 @@ Texturas mais leves na memória, sem alterar o arquivo do pack.
 
 
 ## ✨ Features
-- Em PC com pouca memória ou placa limitada, carrega texturas grandes em resolução menor.
+- Começa sempre com as texturas originais.
+- Depois que o atlas de blocos e itens vai para a placa de vídeo, libera da RAM a cópia das texturas paradas.
 - Se o atlas não couber na placa de vídeo, reduz os maiores sprites até caber.
-- Se o carregamento falhar, grava o motivo em `config/kronalis-lighttex-erro.txt` e reduz mais na próxima tentativa.
+- Se o carregamento falhar, grava o motivo em `config/kronalis-lighttex-erro.txt` e reduz um pouco na próxima tentativa.
 - Não altera o resource pack. Não resolve falha de download.
 
 ## 📦 Instalar / compilar
@@ -29,6 +30,7 @@ Para compilar: Java 21 e Gradle 8.11+, `gradle build`.
 
 ## ⚙️ Ajustes
 `config/kronalis-lighttex.properties`: `limite_sprite` e `limite_entidade` (`auto`, `0` para não reduzir, ou um valor como 64 ou 256).
-Para desfazer o aperto extra depois de falhas, apague `config/kronalis-lighttex.nivel`.
+`liberar_ram=false` desliga a liberação de memória, caso algum outro mod precise da cópia.
+Para desfazer o aperto extra depois de falhas, apague `config/kronalis-lighttex.nivel2`.
 
 <div align="center"><sub>Feito por <a href="https://www.twitch.tv/its_ashiko">ItsAshiko</a></sub></div>
